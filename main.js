@@ -163,76 +163,6 @@
     }, { threshold: 0.5 }).observe(strip);
   }
 
-  // ---------- budget / gift builder (2026 budget, deck sent 2026-10-17) ----------
-  var BUDGET = [
-    ["School", "07", "Birth certificate for an unschooled child", 10, 500],
-    ["School", "08", "School enrollment and kit for one child", 25, 200],
-    ["School", "10", "Furniture: one desk or board", 50, 200],
-    ["School", "09", "One teacher’s stipend for a year", 300, 50],
-    ["School", "11", "Repair one school building", 4000, 8],
-    ["Church", "05", "Leadership conference materials, per leader", 2, 1000],
-    ["Church", "03", "A bike for a pastor", 170, 30],
-    ["Church", "04", "A month of meals for 40 orphans", 200, 12],
-    ["Church", "06", "A year of support for an evangelist", 1000, 2],
-    ["Seminary", "13", "Course materials for one student", 5, 300],
-    ["Seminary", "12", "Seminary library development", 140, 1],
-    ["Mission", "02", "A month of communication, mail and phone", 30, 12],
-    ["Mission", "01", "Inland mission travel (one leg)", 1500, 6],
-    ["Mission", "01", "A month of mission travel, food and lodging", 3500, 3]
-  ];
-  var picks = {};
-  var itemsEl = document.getElementById("items");
-  function money(n) { return "$" + n.toLocaleString("en-US"); }
-  if (itemsEl) {
-    var group = "";
-    BUDGET.forEach(function (row, idx) {
-      if (row[0] !== group) {
-        group = row[0];
-        var h = document.createElement("p"); h.className = "item-group"; h.textContent = group; itemsEl.appendChild(h);
-      }
-      var div = document.createElement("div");
-      div.className = "item"; div.dataset.idx = idx;
-      div.innerHTML =
-        '<span class="item-num">#' + row[1] + '</span>' +
-        '<div><div class="item-name">' + row[2] + '</div>' +
-        '<div class="item-meta">' + money(row[3]) + ' each · ' + row[4].toLocaleString("en-US") + ' needed in 2026 · ' + money(row[3] * row[4]) + ' total</div>' +
-        '<div class="item-need"><i style="width:' + Math.max(4, Math.min(100, (row[3] * row[4]) / 320)) + '%"></i></div></div>' +
-        '<div class="stepper"><button type="button" class="sub" aria-label="Remove one: ' + row[2] + '">−</button><output>0</output><button type="button" class="add" aria-label="Add one: ' + row[2] + '">+</button></div>';
-      itemsEl.appendChild(div);
-    });
-    itemsEl.addEventListener("click", function (e) {
-      var btn = e.target.closest("button"); if (!btn) return;
-      var item = btn.closest(".item"), idx = +item.dataset.idx, row = BUDGET[idx];
-      var q = picks[idx] || 0;
-      q = btn.classList.contains("add") ? Math.min(row[4], q + 1) : Math.max(0, q - 1);
-      if (q) picks[idx] = q; else delete picks[idx];
-      item.querySelector("output").textContent = q;
-      item.classList.toggle("picked", q > 0);
-      renderTally();
-    });
-  }
-  function renderTally() {
-    var total = 0, lines = [], nums = [];
-    Object.keys(picks).forEach(function (k) {
-      var row = BUDGET[k], q = picks[k];
-      total += row[3] * q;
-      lines.push("<li>" + q + " × " + row[2] + " <b style=\"float:right\">" + money(row[3] * q) + "</b></li>");
-      if (nums.indexOf(row[1]) < 0) nums.push(row[1]);
-    });
-    document.getElementById("tallyTotal").textContent = money(total);
-    document.getElementById("tallyLines").innerHTML = lines.length ? lines.join("") : '<li class="muted">Tap + on any item to add it.</li>';
-    document.getElementById("tallyMemo").textContent = "Madagascar Mission" + (nums.length ? " · item " + nums.sort().join(", ") : "");
-  }
-
-  // mobile: the tally is a bottom bar, shown only while the needs section is on screen, opened by tap
-  var tally = document.getElementById("tally"), head = document.getElementById("tallyHead"), needs = document.getElementById("needs");
-  if (head && tally) head.addEventListener("click", function () {
-    var open = tally.classList.toggle("open"); head.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  if (needs && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (ents) { document.body.classList.toggle("needs-live", ents[0].isIntersecting); }, { threshold: 0.05 }).observe(needs);
-  }
-
   // ---------- copy buttons ----------
   var toast = document.getElementById("toast");
   function say(msg) { if (!toast) return; toast.textContent = msg; toast.classList.add("show"); setTimeout(function () { toast.classList.remove("show"); }, 1800); }
@@ -242,7 +172,6 @@
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-copy]"); if (b) copy(b.dataset.copy);
-    if (e.target.id === "copyMemo") copy(document.getElementById("tallyMemo").textContent);
   });
 
   // ---------- photos: filled by slot, lazily, at the size the screen needs ----------
